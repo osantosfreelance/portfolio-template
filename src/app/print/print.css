@@ -1,0 +1,261 @@
+/* ── Screen styles (preview before printing) ──────────────────────── */
+body {
+  background: #f0f0f0 !important;
+  color: #111 !important;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* Toolbar shown on screen only */
+.print-toolbar {
+  background: #1a1a2e;
+  color: #fff;
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.print-hint {
+  flex: 1;
+  font-size: 0.85rem;
+  color: #aaa;
+  margin: 0;
+}
+
+.print-btn {
+  background: #64ffda;
+  color: #0a192f;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.print-btn:hover {
+  background: #4db8a0;
+}
+
+.back-link {
+  color: #64ffda;
+  font-size: 0.85rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+/* Resume paper */
+.resume {
+  background: #fff;
+  width: 210mm;
+  min-height: 297mm;
+  margin: 32px auto;
+  padding: 18mm 16mm;
+  box-shadow: 0 4px 32px rgba(0,0,0,0.18);
+  box-sizing: border-box;
+  font-size: 9.5pt;
+  line-height: 1.5;
+  color: #111;
+}
+
+/* ── Header ── */
+.resume-header {
+  text-align: center;
+  margin-bottom: 14pt;
+  padding-bottom: 10pt;
+  border-bottom: 2px solid #0a192f;
+}
+
+.resume-name {
+  font-size: 22pt;
+  font-weight: 700;
+  margin: 0 0 4pt;
+  letter-spacing: 1px;
+  color: #0a192f;
+}
+
+.resume-title {
+  font-size: 11pt;
+  color: #444;
+  margin: 0 0 8pt;
+  font-style: italic;
+}
+
+.resume-contact {
+  font-size: 8.5pt;
+  color: #333;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.resume-contact a {
+  color: #0a4fa6;
+  text-decoration: none;
+}
+
+.resume-contact a:hover {
+  text-decoration: underline;
+}
+
+.sep {
+  color: #999;
+}
+
+/* ── Section titles ── */
+.resume-section {
+  margin-bottom: 12pt;
+}
+
+.section-title {
+  font-size: 10.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #0a192f;
+  border-bottom: 1px solid #0a192f;
+  padding-bottom: 3pt;
+  margin: 0 0 8pt;
+}
+
+/* ── Summary ── */
+.summary-text {
+  margin: 0;
+  color: #222;
+}
+
+/* ── Skills grid ── */
+.skills-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 3pt;
+}
+
+.skill-row {
+  font-size: 9pt;
+}
+
+.skill-category {
+  font-weight: 700;
+  color: #0a192f;
+  margin-right: 4px;
+}
+
+.skill-items {
+  color: #333;
+}
+
+/* ── Experience ── */
+.exp-entry {
+  margin-bottom: 9pt;
+}
+
+.exp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4pt;
+}
+
+.exp-role {
+  font-weight: 700;
+  color: #111;
+}
+
+.exp-company {
+  color: #0a4fa6;
+  font-weight: 600;
+}
+
+.exp-meta {
+  font-size: 8.5pt;
+  color: #666;
+  white-space: nowrap;
+}
+
+.exp-bullets {
+  margin: 0;
+  padding-left: 16px;
+  color: #333;
+}
+
+.exp-bullets li {
+  margin-bottom: 2pt;
+}
+
+/* ── Education / Certifications side-by-side ── */
+.edu-cert-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 16pt;
+}
+
+.edu-entry {
+  margin-bottom: 7pt;
+  font-size: 9pt;
+  color: #333;
+}
+
+.edu-year {
+  color: #666;
+}
+
+.cert-entry {
+  margin-bottom: 6pt;
+  font-size: 8.5pt;
+}
+
+.cert-meta {
+  color: #555;
+  font-size: 8pt;
+}
+
+/* ── Print media query ─────────────────────────────────────────────── */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .resume {
+    width: 100%;
+    min-height: auto;
+    margin: 0;
+    padding: 12mm 14mm;
+    box-shadow: none;
+    font-size: 9.5pt;
+  }
+
+  a {
+    color: #0a4fa6 !important;
+    text-decoration: none !important;
+  }
+
+  .exp-entry {
+    break-inside: avoid;
+  }
+
+  .edu-cert-grid {
+    break-inside: avoid;
+  }
+
+  .resume-section {
+    break-inside: avoid;
+  }
+}
