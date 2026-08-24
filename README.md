@@ -151,6 +151,30 @@ Follow prompts — enter your domain, it will:
 
 ---
 
+## CI/CD — Auto-Deploy with GitHub Actions
+
+Every push to `master` triggers the workflow in `.github/workflows/deploy.yml`:
+
+1. ✅ Installs dependencies and builds on GitHub's runners
+2. 🚀 SSHes into Lightsail and runs `git pull → npm build → pm2 restart`
+
+### Required: Add 4 Secrets to GitHub
+
+Go to **GitHub → osantos-portfolio → Settings → Secrets and variables → Actions → New repository secret** and add:
+
+| Secret name | Value |
+|---|---|
+| `LIGHTSAIL_HOST` | Your Lightsail static IP (e.g. `54.123.45.67`) |
+| `LIGHTSAIL_USER` | `bitnami` |
+| `LIGHTSAIL_SSH_KEY` | Full contents of your `.pem` key file (open in notepad, copy everything including `-----BEGIN RSA PRIVATE KEY-----`) |
+| `NEXT_PUBLIC_GA_ID` | Your GA4 Measurement ID (e.g. `G-XXXXXXXXXX`) |
+
+Once set, every `git push origin master` will automatically deploy to your live site.
+
+> **Note:** The SSH deploy step will fail until these secrets are added. The build step runs fine without them.
+
+---
+
 ## Updating the Site
 
 ```bash
