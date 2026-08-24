@@ -1,0 +1,106 @@
+"use client";
+
+import NavBar from "@/components/NavBar";
+import HeroSection from "@/components/HeroSection";
+import SummarySection from "@/components/SummarySection";
+import ExperienceSection from "@/components/ExperienceSection";
+import SkillsSection from "@/components/SkillsSection";
+import EducationSection from "@/components/EducationSection";
+import ProjectsSection from "@/components/ProjectsSection";
+import SectionTracker from "@/components/SectionTracker";
+import { trackEvent } from "@/lib/analytics";
+
+export default function Home() {
+  const handleDownload = () => {
+    trackEvent("resume_download", { method: "floating_button" });
+  };
+
+  return (
+    <>
+      <NavBar />
+
+      <main>
+        <HeroSection />
+
+        <SectionTracker sectionName="about">
+          <SummarySection />
+        </SectionTracker>
+
+        <SectionTracker sectionName="experience">
+          <ExperienceSection />
+        </SectionTracker>
+
+        <SectionTracker sectionName="skills">
+          <SkillsSection />
+        </SectionTracker>
+
+        <SectionTracker sectionName="education">
+          <EducationSection />
+        </SectionTracker>
+
+        <SectionTracker sectionName="highlights">
+          <ProjectsSection />
+        </SectionTracker>
+
+        {/* Footer */}
+        <footer
+          style={{
+            textAlign: "center",
+            padding: "40px 24px",
+            color: "#8892b0",
+            fontSize: "0.85rem",
+            fontFamily: "monospace",
+            borderTop: "1px solid var(--navy-lighter)",
+          }}
+        >
+          <p>
+            Built with{" "}
+            <span style={{ color: "#64ffda" }}>Next.js 14</span> &{" "}
+            <span style={{ color: "#64ffda" }}>Tailwind CSS</span>
+          </p>
+          <p style={{ marginTop: "8px" }}>
+            &copy; {new Date().getFullYear()} Olie Santos. All rights reserved.
+          </p>
+        </footer>
+      </main>
+
+      {/* Floating Download Resume button */}
+      <a
+        href="/OLIE_SANTOS_Resume.pdf"
+        download
+        onClick={handleDownload}
+        style={{
+          position: "fixed",
+          bottom: "32px",
+          right: "32px",
+          zIndex: 50,
+          padding: "14px 20px",
+          background: "var(--teal)",
+          color: "var(--navy)",
+          borderRadius: "8px",
+          textDecoration: "none",
+          fontWeight: 700,
+          fontSize: "0.9rem",
+          boxShadow: "0 4px 24px rgba(100,255,218,0.3)",
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          transition: "all 0.2s",
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.transform = "translateY(-2px)";
+          e.currentTarget.style.boxShadow = "0 8px 32px rgba(100,255,218,0.4)";
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.transform = "translateY(0)";
+          e.currentTarget.style.boxShadow = "0 4px 24px rgba(100,255,218,0.3)";
+        }}
+      >
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 16l-6-6h4V4h4v6h4l-6 6zm-6 2h12v2H6v-2z" />
+        </svg>
+        Download CV
+      </a>
+    </>
+  );
+}
