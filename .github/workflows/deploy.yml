@@ -2,7 +2,11 @@ name: Deploy to AWS Lightsail
 
 on:
   push:
-    branches: [master]
+    branches: [main, master]
+
+concurrency:
+  group: deploy-lightsail
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -12,30 +16,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npm run build
-        env:
-          NEXT_PUBLIC_GA_ID: ${{ secrets.NEXT_PUBLIC_GA_ID }}
-
       - name: Deploy to Lightsail via SSH
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.LIGHTSAIL_HOST }}
-          username: ${{ secrets.LIGHTSAIL_USER }}
-          key: ${{ secrets.LIGHTSAIL_SSH_KEY }}
-          script: |
-            cd /home/bitnami/osantos-portfolio
-            git pull origin master
-            npm ci --omit=dev
-            NEXT_PUBLIC_GA_ID=${{ secrets.NEXT_PUBLIC_GA_ID }} npm run build
-            pm2 restart osantos-portfolio || pm2 start ecosystem.config.js
-            pm2 save
+        env:
+          LIGHTSAIL_HOST: ${{ secrets.LIGHTSAIL_HOST }}
+          SSH_USER: ${{ secrets.LIGHTSAIL_USER }}
+          SSH_KEY_PATH: /tmp/lightsail_key
+          NEXT_PUBLIC_GA_ID: ${{ secrets.NEXT_PUBLIC_GA_ID }}
+          DOMAIN: me.oscore-app.com
+        run: |
+          printf '%s\n' "${{ secrets.LIGHTSAIL_SSH_KEY }}" > /tmp/lightsail_key
+          chmod 600 /tmp/lightsail_key
+          bash deploy/deploy.sh

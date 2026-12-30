@@ -1,6 +1,6 @@
 # Olie Santos — Portfolio Website
 
-One-page resume website built with Next.js 14, Tailwind CSS, and Google Analytics 4.
+One-page resume website built with Next.js 16, React 19, Tailwind CSS, and Google Analytics 4.
 
 ## Local Development
 
@@ -20,7 +20,10 @@ Open [http://localhost:3000](http://localhost:3000) to view the site.
    ```
    NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
    ```
-5. Redeploy and verify in **GA4 → Admin → DebugView**
+5. Rebuild/redeploy, then verify in **GA4 → Admin → DebugView**
+
+> The GA ID is inlined into the Docker image at build time. Changing it requires
+> a rebuild/deploy, not just a runtime env change.
 
 ## Tracked Events
 
@@ -35,183 +38,131 @@ Custom events include a `section_name` parameter for `section_view`.
 
 ---
 
-## Deployment to AWS Lightsail (Bitnami Node.js)
+## Deployment to AWS Lightsail (shared Docker instance)
 
-### Prerequisites
+The portfolio runs as a Docker container on the same Lightsail instance as Chord
+Assistant and Create Me:
 
-- AWS Lightsail instance with Bitnami Node.js stack
-- Custom domain with DNS A record pointing to Lightsail static IP
-- PM2 installed globally: `npm install -g pm2`
+- Instance: `osfree-demo` (Ubuntu 24.04, ap-south-1, static IP `13.233.40.152`)
+- Portfolio URL: <https://me.oscore-app.com>
+- Existing apps: <https://ca.oscore-app.com> (Chord Assistant) and
+  <https://cm.oscore-app.com> (Create Me)
 
-### Step 1: Attach a Static IP
+All three apps live on the same instance behind one Caddy reverse proxy. Caddy
+is the only process listening on ports 80/443. The portfolio container is
+attached to the shared `create-me-shared` Docker network with the alias
+`portfolio-app`, and Caddy routes `me.oscore-app.com` to
+`portfolio-app:3000`. Caddy also terminates TLS and obtains/renews the
+certificate automatically.
 
-In Lightsail console → **Networking** → **Create Static IP** → attach to instance.
+### Repository contents
 
-### Step 2: SSH into Lightsail
+- `Dockerfile` — multi-stage Next.js standalone build (Node 22 Alpine, linux/amd64).
+- `docker-compose.yml` — the portfolio container on the shared `create-me-shared` network.
+- `deploy/deploy.ps1` — Windows/PowerShell deployment script (uses the AWS CLI for instance/port checks).
+- `deploy/deploy.sh` — Linux/CI deployment script used by GitHub Actions.
+- `deploy/remote-setup.sh` — remote-side setup: load the image, start the stack, add/reload the Caddy route.
 
-```bash
-ssh -i ~/.ssh/LightsailDefaultKey.pem bitnami@<YOUR_STATIC_IP>
+### Deploy from Windows (PowerShell)
+
+Prerequisites: Docker Desktop, AWS CLI, OpenSSH (`ssh`/`scp`), and the Lightsail private key.
+
+```powershell
+pwsh .\deploy\deploy.ps1 -InstanceName osfree-demo -SSHUser ubuntu `
+  -KeyPath "$env:USERPROFILE\.ssh\LightsailDefaultKey-ap-south-1.pem" `
+  -Domain me.oscore-app.com
 ```
 
-### Step 3: Install Node.js (if needed)
+The script:
 
-Bitnami Node.js instances come with Node pre-installed. Verify:
+1. Uses the AWS CLI to resolve the instance and ensure ports 80/443 are open.
+2. Builds the `linux/amd64` image with `NEXT_PUBLIC_GA_ID` from `.env.local` or `-GaId`.
+3. Streams the image to the instance, loads it, and starts the stack with Docker Compose.
+4. Adds the Caddy route if it is missing and reloads Caddy in place (no downtime).
+5. Verifies the public HTTPS URL.
 
-```bash
-node --version
-npm --version
-```
+The first run creates `/opt/portfolio` and `/opt/portfolio/app.env`. The image
+tag is `osantos-portfolio:latest`, and the Compose project is
+`oscore-portfolio`.
 
-### Step 4: Upload Project Files
+The checked-in `.env.local` currently contains the placeholder
+`G-XXXXXXXXXX`. Set a real measurement ID there or pass `-GaId G-XXXXXXXXXX`
+before deploying, otherwise analytics will not report real data.
 
-From your local machine:
+### Deploy from Linux/CI
 
-```bash
-# Option A: Git (recommended)
-git clone https://github.com/yourusername/osantos-portfolio.git /home/bitnami/osantos-portfolio
+`./deploy/deploy.sh` performs the same steps. GitHub Actions uses it in
+`.github/workflows/deploy.yml` on pushes to `main` or `master`.
 
-# Option B: SCP
-scp -r -i ~/.ssh/LightsailDefaultKey.pem ./osantos-portfolio bitnami@<IP>:/home/bitnami/
-```
+Required GitHub secrets:
 
-### Step 5: Build on Server
-
-```bash
-cd /home/bitnami/osantos-portfolio
-npm ci
-NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX npm run build
-```
-
-Or create `.env.local` with the real GA ID before building.
-
-### Step 6: Start with PM2
-
-```bash
-npm install -g pm2
-pm2 start ecosystem.config.js
-pm2 save
-pm2 startup   # follow printed command to auto-start on reboot
-```
-
-### Step 7: Configure Nginx Reverse Proxy (Bitnami)
-
-```bash
-sudo nano /opt/bitnami/nginx/conf/server_blocks/portfolio.conf
-```
-
-Paste:
-
-```nginx
-server {
-    listen 80;
-    server_name yourdomain.com www.yourdomain.com;
-
-    location / {
-        proxy_pass http://127.0.0.1:3000;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
-        proxy_cache_bypass $http_upgrade;
-    }
-}
-```
-
-Reload nginx:
-
-```bash
-sudo /opt/bitnami/ctlscript.sh restart nginx
-```
-
-### Step 8: Set Up Custom Domain
-
-1. In your DNS registrar, add an A record: `@` → `<LIGHTSAIL_STATIC_IP>`
-2. Also add: `www` → `<LIGHTSAIL_STATIC_IP>`
-3. Wait for DNS propagation (up to 24h, usually <1h)
-
-### Step 9: Enable HTTPS with Let's Encrypt
-
-Bitnami provides a helper:
-
-```bash
-sudo /opt/bitnami/bncert-tool
-```
-
-Follow prompts — enter your domain, it will:
-- Get Let's Encrypt certificate
-- Configure nginx for HTTPS
-- Set up auto-renewal
-
-### Step 10: Verify Analytics
-
-1. Visit your live site
-2. In **GA4 → Reports → Realtime** — you should see yourself
-3. Navigate sections — custom `section_view` events appear in DebugView
-4. **GA4 → Reports → Engagement → Events** to see all tracked events over time
-
----
-
-## CI/CD — Auto-Deploy with GitHub Actions
-
-Every push to `master` triggers the workflow in `.github/workflows/deploy.yml`:
-
-1. ✅ Installs dependencies and builds on GitHub's runners
-2. 🚀 SSHes into Lightsail and runs `git pull → npm build → pm2 restart`
-
-### Required: Add 4 Secrets to GitHub
-
-Go to **GitHub → osantos-portfolio → Settings → Secrets and variables → Actions → New repository secret** and add:
-
-| Secret name | Value |
+| Secret | Value |
 |---|---|
-| `LIGHTSAIL_HOST` | Your Lightsail static IP (e.g. `54.123.45.67`) |
-| `LIGHTSAIL_USER` | `bitnami` |
-| `LIGHTSAIL_SSH_KEY` | Full contents of your `.pem` key file (open in notepad, copy everything including `-----BEGIN RSA PRIVATE KEY-----`) |
-| `NEXT_PUBLIC_GA_ID` | Your GA4 Measurement ID (e.g. `G-XXXXXXXXXX`) |
+| `LIGHTSAIL_HOST` | Lightsail static IP (e.g. `13.233.40.152`) |
+| `LIGHTSAIL_USER` | `ubuntu` (this instance's default user) |
+| `LIGHTSAIL_SSH_KEY` | Full contents of the Lightsail private key (`.pem`) |
+| `NEXT_PUBLIC_GA_ID` | Real GA4 measurement ID (e.g. `G-XXXXXXXXXX`) |
 
-Once set, every `git push origin master` will automatically deploy to your live site.
+The workflow builds the image, loads it on the instance, updates the Compose
+stack, and reloads Caddy. The old PM2/Bitnami deployment path was replaced.
 
-> **Note:** The SSH deploy step will fail until these secrets are added. The build step runs fine without them.
+### Manual/rollback notes
 
----
+- Roll back the app by redeploying the previous image/tag; the stack is stateless.
+- The Caddy route is appended to `/opt/chord-assistant/Caddyfile` and Caddy is
+  reloaded in place. To remove it, delete the `me.oscore-app.com` block and reload Caddy.
+- The portfolio has no persistent data disk; instance disk usage is minimal.
+- Do not delete the shared `create-me-shared` network while Chord Assistant,
+  Create Me, or the portfolio uses it.
 
 ## Updating the Site
 
-```bash
-# On server
-cd /home/bitnami/osantos-portfolio
-git pull
-npm ci
-npm run build
-pm2 restart osantos-portfolio
+From your machine:
+
+```powershell
+pwsh .\deploy\deploy.ps1 -InstanceName osfree-demo -SSHUser ubuntu `
+  -KeyPath "$env:USERPROFILE\.ssh\LightsailDefaultKey-ap-south-1.pem" `
+  -Domain me.oscore-app.com
 ```
 
----
+Or, from Linux/WSL/CI:
+
+```bash
+LIGHTSAIL_HOST=13.233.40.152 SSH_KEY_PATH=~/.ssh/LightsailDefaultKey-ap-south-1.pem \
+  ./deploy/deploy.sh
+```
+
+On the server, the stack is managed with:
+
+```bash
+sudo docker compose --env-file /opt/portfolio/app.env \
+  -f /opt/portfolio/docker-compose.yml up -d
+```
 
 ## Project Structure
 
 ```
+Dockerfile                 Multi-stage standalone Next.js image
+docker-compose.yml         Portfolio container on the shared Docker network
+.dockerignore              Build context exclusions
+deploy/
+  deploy.ps1              Windows deployment entry point (AWS CLI + SSH)
+  deploy.sh               Linux/CI deployment entry point
+  remote-setup.sh         Remote image load, Compose up, Caddy route/reload
 src/
 ├── app/
-│   ├── layout.tsx          # Root layout with GA4
-│   ├── page.tsx            # Main page, renders all sections
-│   └── globals.css         # Global styles + CSS variables
-├── components/
-│   ├── NavBar.tsx          # Sticky responsive nav
-│   ├── HeroSection.tsx     # Name, title, contact links
-│   ├── SummarySection.tsx  # Professional summary
-│   ├── ExperienceSection.tsx # Timeline of jobs
-│   ├── SkillsSection.tsx   # Skills grouped by category
-│   ├── EducationSection.tsx # Education + certifications
-│   ├── ProjectsSection.tsx # Accomplishments & highlights
-│   └── SectionTracker.tsx  # IntersectionObserver for GA4 events
+│   ├── layout.tsx          Root layout with GA4
+│   ├── page.tsx            Main page, renders all sections
+│   ├── globals.css         Global styles + CSS variables
+│   └── print/page.tsx      Print/PDF resume page
+├── components/             Resume sections and print page pieces
 └── lib/
-    └── analytics.ts        # GA4 trackEvent helper
+    └── analytics.ts        GA4 trackEvent helper
 ```
 
 ## Environment Variables
 
 | Variable | Description |
 |----------|-------------|
-| `NEXT_PUBLIC_GA_ID` | GA4 Measurement ID (`G-XXXXXXXXXX`) |
-| `PORT` | Server port (default: `3000`) |
+| `NEXT_PUBLIC_GA_ID` | GA4 Measurement ID (`G-XXXXXXXXXX`), baked into the image at build time |
+| `PORT` | HTTP port inside the container (default: `3000`, set by Compose) |
