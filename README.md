@@ -111,6 +111,9 @@ stack, and reloads Caddy. The old PM2/Bitnami deployment path was replaced.
 - Roll back the app by redeploying the previous image/tag; the stack is stateless.
 - The Caddy route is appended to `/opt/chord-assistant/Caddyfile` and Caddy is
   reloaded in place. To remove it, delete the `me.oscore-app.com` block and reload Caddy.
+- If Chord Assistant is redeployed from its repository and replaces
+  `/opt/chord-assistant/Caddyfile`, re-run the portfolio deploy to re-add the
+  `me.oscore-app.com` route. The route is idempotent.
 - The portfolio has no persistent data disk; instance disk usage is minimal.
 - Do not delete the shared `create-me-shared` network while Chord Assistant,
   Create Me, or the portfolio uses it.
