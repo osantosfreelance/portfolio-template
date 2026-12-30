@@ -25,5 +25,6 @@ jobs:
           DOMAIN: me.oscore-app.com
         run: |
           printf '%s\n' "${{ secrets.LIGHTSAIL_SSH_KEY }}" > /tmp/lightsail_key
+          sed -i 's/\r$//' /tmp/lightsail_key
           chmod 600 /tmp/lightsail_key
           bash deploy/deploy.sh

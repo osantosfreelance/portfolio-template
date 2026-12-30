@@ -48,7 +48,13 @@ log "instance: $LIGHTSAIL_HOST"
 
 if [[ -z "$GA_ID" ]]; then
     if [[ -f "$REPO_ROOT/.env.local" ]]; then
-        GA_ID="$(grep -E '^\s*NEXT_PUBLIC_GA_ID=' "$REPO_ROOT/.env.local" | head -n1 | cut -d= -f2- | tr -d '"' | tr -d "'")"
+        GA_ID="$(
+          grep -E '^\s*NEXT_PUBLIC_GA_ID=' "$REPO_ROOT/.env.local" \
+            | head -n1 \
+            | cut -d= -f2- \
+            | tr -d '"' \
+            | tr -d "'" || true
+        )"
     fi
 fi
 if [[ -z "$GA_ID" ]]; then
