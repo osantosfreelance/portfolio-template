@@ -3,6 +3,7 @@ name: Deploy to AWS Lightsail
 on:
   push:
     branches: [main, master]
+  workflow_dispatch:
 
 concurrency:
   group: deploy-lightsail
@@ -20,11 +21,12 @@ jobs:
         env:
           LIGHTSAIL_HOST: ${{ secrets.LIGHTSAIL_HOST }}
           SSH_USER: ${{ secrets.LIGHTSAIL_USER }}
-          SSH_KEY_PATH: /tmp/lightsail_key
+          SSH_KEY: ${{ secrets.LIGHTSAIL_SSH_KEY }}
           NEXT_PUBLIC_GA_ID: ${{ secrets.NEXT_PUBLIC_GA_ID }}
           DOMAIN: me.oscore-app.com
         run: |
-          printf '%s\n' "${{ secrets.LIGHTSAIL_SSH_KEY }}" > /tmp/lightsail_key
+          printf '%s\n' "$SSH_KEY" > /tmp/lightsail_key
           sed -i 's/\r$//' /tmp/lightsail_key
           chmod 600 /tmp/lightsail_key
+          export SSH_KEY_PATH=/tmp/lightsail_key
           bash deploy/deploy.sh
