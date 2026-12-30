@@ -12,6 +12,12 @@ const accomplishments = [
     icon: "⭐",
   },
   {
+    title: "KPI 5 (Highest) — 2 Consecutive Years",
+    description:
+      "Earned the highest KPI rating of 5 for two consecutive years at Job.",
+    icon: "🏅",
+  },
+  {
     title: "Optima Competency Awardee",
     description:
       "Recognized at Amdocs Inc. for outstanding contributions to the Optima product.",

@@ -7,6 +7,7 @@ import ExperienceSection from "@/components/ExperienceSection";
 import SkillsSection from "@/components/SkillsSection";
 import EducationSection from "@/components/EducationSection";
 import ProjectsSection from "@/components/ProjectsSection";
+import ApplicationsSection from "@/components/ApplicationsSection";
 import SectionTracker from "@/components/SectionTracker";
 import { trackEvent } from "@/lib/analytics";
 
@@ -38,8 +39,12 @@ export default function Home() {
           <EducationSection />
         </SectionTracker>
 
-        <SectionTracker sectionName="highlights">
+<SectionTracker sectionName="highlights">
           <ProjectsSection />
+        </SectionTracker>
+
+        <SectionTracker sectionName="applications">
+          <ApplicationsSection />
         </SectionTracker>
 
         {/* Footer */}

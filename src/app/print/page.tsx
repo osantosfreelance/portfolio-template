@@ -123,6 +123,7 @@ const resume = {
   accomplishments: [
     "Awarded CX Days 2025 — Digital Business Onboarding for pioneering a self-healing onboarding feature.",
     "Earned top KPI performance score reflecting exceptional delivery and reliability in 2025.",
+    "Earned a KPI 5 (the highest rating) for two consecutive years at Job.",
     "Recognized as Optima Competency Awardee at Amdocs Inc.",
     "Honorary recognition at Hillsong Church for serving as drummer across Amsterdam & Brussels campuses.",
   ],
