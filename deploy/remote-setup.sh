@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Runs on the Lightsail host. Deploys the portfolio container onto the shared
-# create-me-shared Docker network. Caddy routing is managed by the shared
+# osantosfreelance-shared Docker network. Caddy routing is managed by the shared
 # caddy setup (see osfree/setup), not by this script.
 #
 # Usage: remote-setup.sh <domain>
@@ -17,8 +17,8 @@ mv "$COMPOSE_FILE" "$REMOTE_DIR/docker-compose.yml"
 mv "$APP_ENV" "$REMOTE_DIR/app.env"
 chmod 600 "$REMOTE_DIR/app.env"
 
-sudo docker network inspect create-me-shared >/dev/null 2>&1 \
-  || sudo docker network create create-me-shared >/dev/null
+sudo docker network inspect osantosfreelance-shared >/dev/null 2>&1 \
+  || sudo docker network create osantosfreelance-shared >/dev/null
 
 cd "$REMOTE_DIR"
 sudo docker compose --env-file "$REMOTE_DIR/app.env" \

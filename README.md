@@ -50,7 +50,7 @@ Assistant and Create Me:
 
 All three apps live on the same instance behind one Caddy reverse proxy. Caddy
 is the only process listening on ports 80/443. The portfolio container is
-attached to the shared `create-me-shared` Docker network with the alias
+attached to the shared `osantosfreelance-shared` Docker network with the alias
 `portfolio-app`, and Caddy routes `me.oscore-app.com` to
 `portfolio-app:3000`. Caddy also terminates TLS and obtains/renews the
 certificate automatically.
@@ -58,7 +58,7 @@ certificate automatically.
 ### Repository contents
 
 - `Dockerfile` — multi-stage Next.js standalone build (Node 22 Alpine, linux/amd64).
-- `docker-compose.yml` — the portfolio container on the shared `create-me-shared` network.
+- `docker-compose.yml` — the portfolio container on the shared `osantosfreelance-shared` network.
 - `deploy/deploy.ps1` — Windows/PowerShell deployment script (uses the AWS CLI for instance/port checks).
 - `deploy/deploy.sh` — Linux/CI deployment script used by GitHub Actions.
 - `deploy/remote-setup.sh` — remote-side setup: load the image, start the stack, add/reload the Caddy route.
@@ -115,7 +115,7 @@ stack, and reloads Caddy. The old PM2/Bitnami deployment path was replaced.
   `/opt/chord-assistant/Caddyfile`, re-run the portfolio deploy to re-add the
   `me.oscore-app.com` route. The route is idempotent.
 - The portfolio has no persistent data disk; instance disk usage is minimal.
-- Do not delete the shared `create-me-shared` network while Chord Assistant,
+- Do not delete the shared `osantosfreelance-shared` network while Chord Assistant,
   Create Me, or the portfolio uses it.
 
 ## Updating the Site

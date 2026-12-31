@@ -10,11 +10,11 @@ services:
     expose:
       - "3000"
     networks:
-      create-me-shared:
+      osantosfreelance-shared:
         aliases:
           - portfolio-app
 
 networks:
-  create-me-shared:
+  osantosfreelance-shared:
     external: true
-    name: create-me-shared
+    name: osantosfreelance-shared
